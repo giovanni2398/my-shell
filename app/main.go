@@ -18,6 +18,10 @@ func main() {
 			fmt.Println("No input")
 			continue
 		}
+		// exit the program if the input is "exit"
+		if input == "exit" {
+			break
+		}
 		//Read the user's input
 		//Print an error message in exactly this format: {command}: command not found
 		fmt.Println(input + ": command not found")
