@@ -8,13 +8,18 @@ import (
 var _ = fmt.Print
 
 func main() {
-	fmt.Print("$ ") // This is required to pass the first stage
+	for {
+		fmt.Print("$ ") // display prompt $, then wait for user input
 
-	// get input from user
-	var input string
-	fmt.Scanln(&input)
-	
-	//Read the user's input
-	//Print an error message in exactly this format: {command}: command not found
-	fmt.Println(input + ": command not found")
+		// get input from user and check for no input with error handling and print error message
+		var input string
+		fmt.Scanln(&input)
+		if input == "" {
+			fmt.Println("No input")
+			continue
+		}
+		//Read the user's input
+		//Print an error message in exactly this format: {command}: command not found
+		fmt.Println(input + ": command not found")
+	}
 }
