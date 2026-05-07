@@ -7,22 +7,17 @@ import (
 	"strings"
 )
 
-// Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
-var _ = fmt.Print
-
 func main() {
+	reader := bufio.NewReader(os.Stdin)
 	for {
-		fmt.Print("$ ") // display prompt $, then wait for user input
+		fmt.Print("$ ") 
 
-		// get input until newline from user
-		// check for no valid input with error handling and print error message
-		reader := bufio.NewReader(os.Stdin)
-		input, err := reader.ReadString('\n')
+		command, err := reader.ReadString('\n') // read command until newline
 		if err != nil {
-			fmt.Println("Error reading input")
+			fmt.Println("Error reading command")
 			continue
 		}
-		input = strings.TrimSpace(input) // trim whitespace from input
+		command = strings.TrimSpace(command) // trim whitespace from input
 		// analise o bufio para verificar se foi enviado o comando exit
 		if strings.TrimSpace(input) == "exit" {
 			break
