@@ -29,7 +29,7 @@ func main() {
 			}
 		default:
 			// Print an error message in exactly this format: {command}: command not found
-			fmt.Println(command + ": command not found")
+			fmt.Println(strings.TrimSpace(command) + ": command not found")
 		}
 	}
 }
