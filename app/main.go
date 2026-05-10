@@ -1,35 +1,100 @@
 package main
 
 import (
-	"fmt" // Required for fmt.Print
 	"bufio"
+	"fmt" // Required for fmt.Print
 	"os"
 	"strings"
 )
 
-func main() {
+// define Command signature for builtins functions to avoid repeated writing
+type Command func([]string) error 
+
+// define Shell struct with a map of commands names to builtins 
+type Shell struct{
+	builtins map[string](Command)
+}
+
+// define Shell constructor to create the new shell
+// initialize the Shell builtins map correctly with make to be ready for builtins calls
+// avoid initialize cycle error
+func NewShell() *Shell{
+	// use make to create new shell s
+	var s Shell
+	s.builtins = make(map[string]Command) 
+	
+	// assign builtins
+	s.builtins["exit"] = s.handleExit
+	s.builtins["echo"] = s.handleEcho
+	s.builtins["type"] = s.handleType
+
+	// return pointer to the new shell
+	return &s
+}
+
+func (s *Shell) handleExit(args []string) error {
+	if args != nil {
+		os.Exit(0)
+	}
+	return nil
+}
+
+func (s *Shell) handleEcho(args []string) error{
+	if len(args) > 0 {		
+		fmt.Fprintln(os.Stdout, "echo", strings.Join(args[0:], " "))
+	}
+	return nil
+}
+
+func (s *Shell) handleType(args []string) error {
+	// if type is a key value in the map builtins
+	//if type alone with no args
+	if len(args) < 1 {
+		return nil
+	} else if _, isBuiltin := s.builtins[args[0]]; isBuiltin {
+		fmt.Println(args[0], "is a shell builtin")
+	} else {
+		fmt.Printf("%s: not found\n", args[0])
+	}
+	return nil
+}
+
+// REPL initialize
+// 1. start reading loop and return new Shell instance
+func (s *Shell) Run() (Shell)  {
+	// 1.1 start reading input
 	reader := bufio.NewReader(os.Stdin)
 	for {
 		fmt.Print("$ ") 
-
-		command, err := reader.ReadString('\n') // read command until newline
+	// 2. read and parse input and store command
+		input, err := reader.ReadString('\n') // read command until newline
 		if err != nil { 
 			fmt.Println("Error reading command")
+			os.Exit(1)
+		}
+		input = strings.TrimSpace(input)
+		if input == ""{
 			continue
 		}
-		argv := strings.Fields(command)
-		switch argv[0] {
-		case "exit":
-			return
-		case "echo": //print command arguments after echo
-			if len(argv) > 1 {
-				fmt.Fprintln(os.Stdout, strings.Join(argv[1:], " "))
-			} else {
-				fmt.Fprintln(os.Stdout)
-			}
-		default:
-			// Print an error message in exactly this format: {command}: command not found
-			fmt.Println(strings.TrimSpace(command) + ": command not found")
-		}
+	// 3. handle command
+		fields := strings.Fields(input)
+		cmdName := fields[0]
+		args := fields[1:]
+		// if command starts with a builtin
+		// use builtins map to hash command to a shell builtin
+		if cmd, exists := s.builtins[cmdName]; exists {
+		// map to that builtin with cmd args
+			cmd(args)
+		}else {
+			fmt.Println(strings.TrimSpace(cmdName) + ": command not found")
+		}	
 	}
+}
+
+
+func main() {
+	// create a new shell
+	shell := NewShell()
+	// start running the new shell
+	shell.Run()
 }
