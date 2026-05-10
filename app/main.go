@@ -41,7 +41,7 @@ func (s *Shell) handleExit(args []string) error {
 
 func (s *Shell) handleEcho(args []string) error{
 	if len(args) > 0 {		
-		fmt.Fprintln(os.Stdout, "echo", strings.Join(args[0:], " "))
+		fmt.Fprintln(os.Stdout, strings.Join(args[0:], " "))
 	}
 	return nil
 }
