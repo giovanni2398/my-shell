@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt" // Required for fmt.Print
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -49,12 +50,19 @@ func (s *Shell) handleEcho(args []string) error{
 func (s *Shell) handleType(args []string) error {
 	// if type is a key value in the map builtins
 	//if type alone with no args
-	if len(args) < 1 {
+	if len(args) < 1 { //nothing after type
 		return nil
-	} else if _, isBuiltin := s.builtins[args[0]]; isBuiltin {
+	} else if _, isBuiltin := s.builtins[args[0]]; isBuiltin { // args is a builtin
 		fmt.Println(args[0], "is a shell builtin")
-	} else {
-		fmt.Printf("%s: not found\n", args[0])
+	} else if !isBuiltin { // If the command is not a builtin,
+		command := args[0]
+		path, err := exec.LookPath(command)
+		if err != nil {
+		fmt.Printf("%s: not found\n", command)
+		return nil
+		}
+		fmt.Printf("<%s> is <%s>\n", command, path) 
+		os.Exit(0)
 	}
 	return nil
 }
