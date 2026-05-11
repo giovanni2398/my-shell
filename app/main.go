@@ -62,7 +62,6 @@ func (s *Shell) handleType(args []string) error {
 		return nil
 		}
 		fmt.Printf("%s is %s\n", command, path) 
-		os.Exit(0)
 	}
 	return nil
 }
@@ -75,7 +74,7 @@ func (s *Shell) Run() (Shell)  {
 	for {
 		fmt.Print("$ ") 
 	// 2. read and parse input and store command
-		input, err := reader.ReadString('\n') // read command until newline
+		input, err := reader.ReadString('\n')
 		if err != nil { 
 			fmt.Println("Error reading command")
 			os.Exit(1)
