@@ -61,7 +61,7 @@ func (s *Shell) handleType(args []string) error {
 		fmt.Printf("%s: not found\n", command)
 		return nil
 		}
-		fmt.Printf("<%s> is <%s>\n", command, path) 
+		fmt.Printf("%s is %s\n", command, path) 
 		os.Exit(0)
 	}
 	return nil
