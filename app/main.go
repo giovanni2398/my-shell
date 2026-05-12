@@ -28,6 +28,8 @@ func NewShell() *Shell{
 	s.builtins["exit"] = s.handleExit
 	s.builtins["echo"] = s.handleEcho
 	s.builtins["type"] = s.handleType
+	s.builtins["pwd"] = s.handlePwd
+	
 
 	// return pointer to the new shell
 	return &s
