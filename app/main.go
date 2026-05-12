@@ -54,7 +54,7 @@ func (s *Shell) handleType(args []string) error {
 		return nil
 	} else if _, isBuiltin := s.builtins[args[0]]; isBuiltin { // args is a builtin
 		fmt.Println(args[0], "is a shell builtin")
-	} else if !isBuiltin { // If the command is not a builtin,
+	} else if !isBuiltin { // If the command is not a builtin, search for command and return its full path
 		command := args[0]
 		path, err := exec.LookPath(command)
 		if err != nil {
@@ -92,8 +92,15 @@ func (s *Shell) Run() (Shell)  {
 		if cmd, exists := s.builtins[cmdName]; exists {
 		// map to that builtin with cmd args
 			cmd(args)
-		}else {
-			fmt.Println(strings.TrimSpace(cmdName) + ": command not found")
+		} else if path, err := exec.LookPath(cmdName); err == nil { // cmd is not an external program
+			extProgram := exec.Command(path, strings.Join(args, " ")) //creates program structure
+			extProgram.Args = args
+			extProgram.Stderr = os.Stderr //connects os.Std FDs to extProgram.Std FD pipes
+			extProgram.Stdin = os.Stdin
+			extProgram.Stdout = os.Stdout
+			extProgram.Run()
+		} else {
+				fmt.Println(strings.TrimSpace(cmdName) + ": command not found")
 		}	
 	}
 }
