@@ -92,8 +92,8 @@ func (s *Shell) Run() (Shell)  {
 		if cmd, exists := s.builtins[cmdName]; exists {
 		// map to that builtin with cmd args
 			cmd(args)
-		} else if path, err := exec.LookPath(cmdName); err == nil { // cmd is not an external program
-			extProgram := exec.Command(path, args...) //creates program structure
+		} else if _, err := exec.LookPath(cmdName); err == nil { // cmd is not an external program
+			extProgram := exec.Command(cmdName, args...) //creates program structure
 			extProgram.Stderr = os.Stderr //connects os.Std FDs to extProgram.Std FD pipes
 			extProgram.Stdin = os.Stdin
 			extProgram.Stdout = os.Stdout
