@@ -33,6 +33,7 @@ func NewShell() *Shell{
 	return &s
 }
 
+// exit buitin
 func (s *Shell) handleExit(args []string) error {
 	if args != nil {
 		os.Exit(0)
@@ -40,6 +41,7 @@ func (s *Shell) handleExit(args []string) error {
 	return nil
 }
 
+// echo builtin
 func (s *Shell) handleEcho(args []string) error{
 	if len(args) > 0 {		
 		fmt.Fprintln(os.Stdout, strings.Join(args[0:], " "))
@@ -47,6 +49,7 @@ func (s *Shell) handleEcho(args []string) error{
 	return nil
 }
 
+// type builtin
 func (s *Shell) handleType(args []string) error {
 	// if type is a key value in the map builtins
 	//if type alone with no args
@@ -63,6 +66,16 @@ func (s *Shell) handleType(args []string) error {
 		}
 		fmt.Printf("%s is %s\n", command, path) 
 	}
+	return nil
+}
+
+// pwd builtin
+func (s *Shell) handlePwd(args []string) error {
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	} 
+	fmt.Println(dir)
 	return nil
 }
 
